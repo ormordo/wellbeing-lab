@@ -10,18 +10,23 @@ function setup() {
   if (!props.getProperty('PEPPER')) props.setProperty('PEPPER', Utilities.getUuid() + Utilities.getUuid());
   ss.setSpreadsheetTimeZone('Asia/Jerusalem');
   Object.keys(LabCore.SCHEMA).forEach(function (t) {
-    var def = LabCore.SCHEMA[t], sh = ss.getSheetByName(def[0]) || ss.insertSheet(def[0]);
-    if (sh.getMaxColumns() < def[1].length) sh.insertColumnsAfter(sh.getMaxColumns(), def[1].length - sh.getMaxColumns());
-    sh.setRightToLeft(true);
-    sh.getRange(1, 1, sh.getMaxRows(), def[1].length).setNumberFormat('@');
-    sh.getRange(1, 1, 1, def[1].length).setValues([def[1].map(function (c) { return c[1]; })]).setFontWeight('bold').setBackground('#fdeec8');
-    sh.setFrozenRows(1);
+    make_(ss, t);
   });
   ['משתמשים', 'מחוזות'].forEach(function (n) { ss.getSheetByName(n).hideSheet(); });
   Calendar.Settings.get('timezone'); // בקשת הרשאה ליומן כבר בהתקנה
   DriveApp.getRootFolder();
   SETTINGS.ADMINS.forEach(function (a) { LabCore.create(platform_()).firstAdmin(a.name, a.email, SETTINGS.INITIAL_PASSWORD); });
   Logger.log('ההתקנה הושלמה. מנהלי המערכת: ' + SETTINGS.ADMINS.map(function (a) { return a.email; }).join(', '));
+}
+
+/* בונה לשונית לפי ההגדרה ב-Core. בטוח להרצה חוזרת: לא מוחק נתונים. */
+function make_(ss, t) {
+  var def = LabCore.SCHEMA[t], sh = ss.getSheetByName(def[0]) || ss.insertSheet(def[0]);
+  if (sh.getMaxColumns() < def[1].length) sh.insertColumnsAfter(sh.getMaxColumns(), def[1].length - sh.getMaxColumns());
+  sh.setRightToLeft(true);
+  sh.getRange(1, 1, sh.getMaxRows(), def[1].length).setNumberFormat('@');
+  sh.getRange(1, 1, 1, def[1].length).setValues([def[1].map(function (c) { return c[1]; })]).setFontWeight('bold').setBackground('#fdeec8');
+  sh.setFrozenRows(1); return sh;
 }
 
 /* שולח למנהלי המערכת קישור לבחירת סיסמה */
@@ -48,7 +53,7 @@ function doPost(e) {
 function platform_() {
   var props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
   var ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID')), pepper = props.getProperty('PEPPER'), TZ = 'Asia/Jerusalem';
-  function sheet(t) { return ss.getSheetByName(LabCore.SCHEMA[t][0]); }
+  function sheet(t) { return ss.getSheetByName(LabCore.SCHEMA[t][0]) || make_(ss, t); } // לשונית חדשה נוצרת לבד אחרי עדכון גרסה
   function keys(t) { return LabCore.SCHEMA[t][1].map(function (c) { return c[0]; }); }
   function cell(v) { v = v === undefined || v === null ? '' : String(v); return /^[=+']/.test(v) ? '\u200B' + v : v; } // מונע הפיכת טקסט לנוסחה
   function toRow(t, r) { return keys(t).map(function (k) { return cell(r[k]); }); }
@@ -81,6 +86,7 @@ function platform_() {
       for (var i = 0; i < 300; i++) v = Utilities.computeHmacSha256Signature(v, k);
       return Utilities.base64Encode(v);
     },
+    owner: function () { return SETTINGS.OWNER || SETTINGS.ADMINS[0].email; }, // הבורר הסופי: OWNER בהגדרות, ואם אין, המנהל הראשון ברשימה
     siteUrl: function () { return SETTINGS.SITE_URL; },
     cache: { get: function (k) { return cache.get(k); }, put: function (k, v, s) { cache.put(k, v, s); }, remove: function (k) { cache.remove(k); } },
     db: {

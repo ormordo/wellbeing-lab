@@ -9,7 +9,7 @@ var LabCore = (function () {
   var CONFIG = {
     budgetTotal: 22000, grantMin: 1500, grantMax: 10000, threshold: 60, picksPerDistrict: 3,
     weightWritten: 0.75, weightInterview: 0.25, inviteHours: 72, sessionSeconds: 21600,
-    maxLoginFails: 8, lockSeconds: 900, maxResets: 3, resetSeconds: 3600, minPassword: 8
+    weightDistrict: 0.5, weightEfl: 0.5, bigGap: 15, maxLoginFails: 8, lockSeconds: 900, maxResets: 3, resetSeconds: 3600, minPassword: 8
   };
   var DISTRICTS = ['דרום', 'התיישבותי', 'חיפה', 'חרדי', 'ירושלים', 'מרכז', 'צפון', 'תל אביב'];
   var DQ = { q1: 10, q2a: 5, q2b: 5, q2c: 5, q3a: 5, q3b: 5, q3c: 5, q4: 15, q5: 10, q6: 10, q7: 10, q8: 10, q9: 5 };
@@ -38,11 +38,11 @@ var LabCore = (function () {
     documents: ['מסמכים', [['id', 'מזהה'], ['submissionId', 'מזהה יוזמה'], ['kind', 'סוג מסמך'], ['name', 'שם קובץ'], ['driveId', 'מזהה Drive'], ['textStatus', 'מצב תמלול']]],
     texts: ['תמלולים', [['id', 'מזהה מסמך'], ['submissionId', 'מזהה יוזמה'], ['text', 'תמלול'], ['text2', 'תמלול (המשך)']]],
     formFields: ['שדות הטפסים', [['id', 'מזהה'], ['submissionId', 'מזהה יוזמה'], ['section', 'חלק בטופס'], ['label', 'שדה'], ['value', 'מה נכתב']]],
-    districtEvals: ['הערכות מחוזיות', [['id', 'מזהה יוזמה'], ['district', 'מחוז'], ['status', 'סטטוס'], ['council', 'מטעם מועצה'], ['councilValid', 'מועצה תקינה'], ['mithabrim', 'מיישמת מתחברים'], ['councilCheck', 'לבירור (מועצה)'], ['q1', '1 צורך'], ['q2a', '2א תרומה'], ['q2b', '2ב גוף-רגש-מחשבה'], ['q2c', '2ג קשר'], ['q3a', '3א מגוון פנימי'], ['q3b', '3ב מקום לדרכים'], ['q3c', '3ג יכולת'], ['q4', '4 הובלת נוער'], ['q5', '5 קהילה'], ['q6', '6 המשכיות'], ['q7', '7 ישימות'], ['q8', '8 השפעה'], ['q9', '9 תקציב'], ['total', 'ציון'], ['reco', 'המלצה'], ['reason', 'נימוק'], ['askNational', 'לבירור בארצית'], ['updatedBy', 'עודכן בידי'], ['updatedAt', 'עודכן'], ['approvedBy', 'אושר בידי'], ['approvedAt', 'אושר'], ['version', 'גרסה'], ['editor', 'עורך']]],
+    scores: ['דירוגים אישיים', [['id', 'מזהה'], ['submissionId', 'מזהה יוזמה'], ['district', 'מחוז'], ['userId', 'מזהה מדרג'], ['userName', 'מי דירג/ה'], ['side', 'מטעם'], ['status', 'סטטוס'], ['conflict', 'קשר ליוזמה'], ['council', 'מטעם מועצה'], ['councilValid', 'מועצה תקינה'], ['mithabrim', 'מיישמת מתחברים'], ['councilCheck', 'לבירור (מועצה)'], ['q1', '1 צורך'], ['q2a', '2א תרומה'], ['q2b', '2ב גוף-רגש-מחשבה'], ['q2c', '2ג קשר'], ['q3a', '3א מגוון פנימי'], ['q3b', '3ב מקום לדרכים'], ['q3c', '3ג יכולת'], ['q4', '4 הובלת נוער'], ['q5', '5 קהילה'], ['q6', '6 המשכיות'], ['q7', '7 ישימות'], ['q8', '8 השפעה'], ['q9', '9 תקציב'], ['total', 'ציון'], ['reco', 'המלצה'], ['reason', 'נימוק'], ['askNational', 'לבירור בארצית'], ['updatedAt', 'עודכן'], ['submittedAt', 'נשלח'], ['version', 'גרסה'], ['editor', 'עורך']]],
     districtPicks: ['המלצות מחוזיות', [['id', 'מחוז'], ['status', 'סטטוס'], ['picks', 'מזהי יוזמות'], ['names', 'יוזמות מומלצות'], ['rationale', 'נימוק לשינוי סדר'], ['approvedBy', 'אושר בידי'], ['approvedAt', 'אושר']]],
     nationalEvals: ['הערכות ארציות', [['id', 'מזהה'], ['submissionId', 'מזהה יוזמה'], ['userId', 'מזהה חבר ועדה'], ['userName', 'חבר/ת ועדה'], ['status', 'סטטוס'], ['conflict', 'קשר ליוזמה'], ['n1', '1 שינוי וצורך'], ['n2', '2 ביצוע'], ['n3', '3 שלומות'], ['n4', '4 נוער ומדידה'], ['total', 'ציון'], ['reco', 'המלצה'], ['reason', 'נימוק'], ['bonusBasis', 'בסיס לבונוס'], ['bonusEvidence', 'דוגמה לבונוס'], ['condition', 'תנאי'], ['updatedAt', 'עודכן'], ['submittedAt', 'נשלח']]],
     interviews: ['ראיונות', [['id', 'מזהה יוזמה'], ['date', 'תאריך'], ['time', 'שעה'], ['duration', 'משך (דקות)'], ['link', 'קישור'], ['location', 'מקום'], ['notes', 'הנחיות'], ['members', 'הרכב (מזהים)'], ['memberNames', 'הרכב'], ['status', 'סטטוס'], ['eventId', 'מזהה אירוע'], ['sentBy', 'נשלח בידי'], ['sentAt', 'נשלח']]],
-    decisions: ['החלטות', [['id', 'מזהה יוזמה'], ['bonus1', 'בונוס קהילה'], ['bonus2', 'בונוס שילוב'], ['bonus3', 'בונוס הרחבה'], ['bonusReason', 'נימוק בונוס'], ['balance', 'עדיפות ואיזון'], ['decision', 'החלטה'], ['amount', 'סכום מענק'], ['conditions', 'תנאים'], ['status', 'סטטוס'], ['finalScore', 'ציון סופי באישור'], ['updatedBy', 'עודכן בידי'], ['updatedAt', 'עודכן'], ['approvedBy', 'אושר בידי'], ['approvedAt', 'אושר'], ['version', 'גרסה'], ['editor', 'עורך']]],
+    decisions: ['החלטות', [['id', 'מזהה יוזמה'], ['bonus1', 'בונוס קהילה'], ['bonus2', 'בונוס שילוב'], ['bonus3', 'בונוס הרחבה'], ['bonusReason', 'נימוק בונוס'], ['balance', 'עדיפות ואיזון'], ['decision', 'החלטה'], ['amount', 'סכום מענק'], ['conditions', 'תנאים'], ['status', 'סטטוס'], ['finalScore', 'ציון סופי באישור'], ['updatedBy', 'עודכן בידי'], ['updatedAt', 'עודכן'], ['approvedBy', 'אושר בידי'], ['approvedAt', 'אושר'], ['version', 'גרסה'], ['editor', 'עורך'], ['committee', 'המלצת הוועדה הארצית']]],
     messages: ['הודעות', [['id', 'מזהה'], ['submissionId', 'מזהה יוזמה'], ['type', 'סוג'], ['to', 'נמען'], ['subject', 'נושא'], ['body', 'תוכן'], ['status', 'סטטוס'], ['gapIds', 'פערים'], ['due', 'תאריך יעד'], ['updatedBy', 'עודכן בידי'], ['updatedAt', 'עודכן'], ['sentAt', 'נשלח']]],
     users: ['משתמשים', [['id', 'מזהה'], ['name', 'שם'], ['email', 'דוא"ל'], ['role', 'תפקיד'], ['district', 'מחוז'], ['perm', 'הרשאה'], ['active', 'פעיל'], ['salt', 'salt'], ['hash', 'hash'], ['inviteHash', 'invite'], ['inviteExp', 'invite exp'], ['lastLogin', 'כניסה אחרונה'], ['remindedAt', 'תזכורת אחרונה'], ['tempPw', 'סיסמה התחלתית']]],
     assignments: ['הקצאות', [['id', 'מזהה'], ['submissionId', 'מזהה יוזמה'], ['userId', 'מזהה חבר ועדה']]],
@@ -87,7 +87,11 @@ var LabCore = (function () {
       log(user, 'כניסה למערכת');
       return { token: token, me: publicUser(user) };
     }
-    function publicUser(u) { return { id: u.id, name: u.name, email: u.email, role: u.role, district: u.district, perm: u.perm, tempPw: u.tempPw === 'כן' }; }
+    function publicUser(u) { return { id: u.id, name: u.name, email: u.email, role: u.role, district: u.district, perm: u.perm, tempPw: u.tempPw === 'כן', owner: isOwner(u) }; }
+    /* הבורר הסופי: מאשר את המלצות המחוזות ואת ההחלטה הסופית. נקבע לפי ההגדרות בשרת, ולא דרך המסכים. */
+    function isOwner(u) { return u.role === 'admin' && u.active === 'כן' && u.email.toLowerCase() === P.owner().toLowerCase(); }
+    function owner(s) { need(isOwner(s), 'האישור הזה שמור לבורר הסופי, ' + ownerName() + '.', 'forbidden'); }
+    function ownerName() { var u = rows('users').filter(isOwner)[0]; return u ? u.name : 'מנכ"ל EFL'; }
     function auth(token) {
       var raw = token && P.cache.get('s:' + token);
       need(raw, 'פג תוקף הכניסה. יש להיכנס מחדש.', 'auth');
@@ -147,7 +151,7 @@ var LabCore = (function () {
     function admin(s) { need(s.role === 'admin', 'הפעולה פתוחה לצוות EFL בלבד.', 'forbidden'); }
     function assigned(s, sid) { return rows('assignments').some(function (a) { return a.userId === s.id && a.submissionId === sid; }); }
     function isChair(s) { return s.role === 'admin' || (s.role === 'national' && s.perm === 'approve'); }
-    function canSee(s, sub) { return s.role === 'admin' || (s.role === 'district' && sub.district === s.district) || (s.role === 'national' && (assigned(s, sub.id) || (isChair(s) && !!interviewOrPick(sub)))); }
+    function canSee(s, sub) { return s.role === 'admin' || (s.role === 'district' && sub.district === s.district) || s.role === 'national'; }
     function approvedPicks(d) { var p = get('districtPicks', d); return p && p.status === 'approved' ? p : null; }
     function isPicked(sub) { var p = approvedPicks(sub.district); return !!p && csv(p.picks).indexOf(sub.id) >= 0; }
     function interviewOrPick(sub) { return get('interviews', sub.id) || isPicked(sub); }
@@ -159,9 +163,36 @@ var LabCore = (function () {
     function sameEditor(cur, p) { return cur.editor && cur.editor === str(p.editor, 40); }
     function visible(s, id) { var sub = get('submissions', str(id)); need(sub && canSee(s, sub), 'היוזמה לא נמצאה או שאין הרשאה לצפות בה.', 'forbidden'); return sub; }
 
+    /* ---------- הדירוג המשותף: כל המורשים במחוז + כל המורשים ב-EFL, לפחות אחד/ת מכל צד ---------- */
+    var DIST = 'מחוז', EFL = 'EFL';
+    function rates(u) { return u.perm !== 'view' && (u.role === 'admin' || u.role === 'district'); }
+    function raters(d) { return rows('users').filter(function (u) { return u.active === 'כן' && rates(u) && (u.role === 'admin' || u.district === d); }); }
+    function finished(sid, uid) { var x = get('scores', sid + '|' + uid); return !!x && x.status !== 'draft'; }
+    function mean(l) { return l.length ? l.reduce(function (t, v) { return t + Number(v); }, 0) / l.length : null; }
+    function combo(sub) {
+      var all = rows('scores').filter(function (x) { return x.submissionId === sub.id; }), sent = all.filter(function (x) { return x.status === 'submitted'; }), of = function (side) { return sent.filter(function (x) { return x.side === side; }); }, D = of(DIST), E = of(EFL);
+      if (!all.length) return { any: false, sent: [], total: null, d: null, e: null, dn: 0, en: 0 };
+      function both(k) { var d = mean(D.map(function (x) { return x[k]; })), e = mean(E.map(function (x) { return x[k]; })); return d === null || e === null ? null : round1(CONFIG.weightDistrict * d + CONFIG.weightEfl * e); }
+      var o = { any: true, sent: sent, total: both('total'), d: D.length ? round1(mean(D.map(function (x) { return x.total; }))) : null, e: E.length ? round1(mean(E.map(function (x) { return x.total; }))) : null, dn: D.length, en: E.length, crit: {} };
+      Object.keys(DQ).forEach(function (k) { o.crit[k] = both(k); });
+      var no = sent.filter(function (x) { return x.reco === ENUM.dReco[2]; }).length, some = sent.some(function (x) { return x.reco === ENUM.dReco[1]; });
+      o.reco = o.total === null ? '' : no * 2 >= sent.length ? ENUM.dReco[2] : some || no ? ENUM.dReco[1] : ENUM.dReco[0];
+      return o;
+    }
+    /* מי שעוד לא דירג/ה לא רואה את הציונים של האחרים, כדי שכל דירוג יהיה עצמאי */
+    function hidden(s, sub) {
+      if (sub.eligibility === 'לא זכאית' || approvedPicks(sub.district)) return false;
+      if (s.role === 'admin') return !combo(sub).en && !finished(sub.id, s.id); // מספיק דירוג אחד מצוות EFL
+      return s.role === 'national' ? true : !rates(s) || !finished(sub.id, s.id);
+    }
+    function combined(sub) { // סיכום לתצוגה ול-PDF
+      var c = combo(sub); if (!c.any || (c.total === null && !c.sent.length)) return null;
+      function join(k) { return c.sent.filter(function (x) { return x[k]; }).map(function (x) { return x.userName + ' (' + x.side + '): ' + x[k]; }).join('\n'); }
+      return merge({ total: c.total === null ? '' : c.total, d: c.d, e: c.e, dn: c.dn, en: c.en, reco: c.reco, reason: join('reason'), askNational: join('askNational'), ready: c.total !== null }, c.crit);
+    }
     function calc(sub) {
-      var de = get('districtEvals', sub.id), dec = get('decisions', sub.id) || {}, iv = get('interviews', sub.id);
-      var written = de && de.status === 'approved' ? Number(de.total) : null;
+      var de = combo(sub), dec = get('decisions', sub.id) || {}, iv = get('interviews', sub.id);
+      var written = de.total;
       var asg = rows('assignments').filter(function (a) { return a.submissionId === sub.id; }).map(function (a) { return a.userId; });
       var evs = rows('nationalEvals').filter(function (e) { return e.submissionId === sub.id; });
       var abst = evs.filter(function (e) { return e.status === 'abstain'; }).map(function (e) { return e.userId; });
@@ -176,21 +207,26 @@ var LabCore = (function () {
       if (dec.status === 'approved' && dec.finalScore !== '') final = Number(dec.finalScore);
       var complete = required.length > 0 && done.length === required.length;
       var stage = 'טרם הוערכה';
-      if (de) stage = 'בהערכה מחוזית';
-      if (written !== null) stage = 'הוערכה במחוז';
+      if (de.any) stage = 'בדירוג';
+      if (written !== null) stage = 'דורגה';
       if (picked) stage = 'הומלצה לשלב הארצי';
       if (iv && iv.status === 'sent') stage = 'זומנה לריאיון';
       if (done.length) stage = complete ? 'הוערכה בוועדה הארצית' : 'בהערכה ארצית';
       if (dec.status === 'approved') stage = 'התקבלה החלטה';
-      return { written: written, draftTotal: de ? num(de.total) : null, interview: interview, bonus: bonus, final: final, provisional: final !== null && dec.status !== 'approved' && !complete,
-        done: done.length, required: required.length, picked: picked, stage: stage, evalStatus: de ? de.status : '', decision: dec.decision || '', decisionStatus: dec.status || '', amount: num(dec.amount) };
+      return { written: written, draftTotal: written, interview: interview, bonus: bonus, final: final, provisional: final !== null && dec.status !== 'approved' && !complete,
+        done: done.length, required: required.length, picked: picked, stage: stage, evalStatus: written !== null ? 'approved' : de.any ? 'draft' : '', decision: dec.decision || '', decisionStatus: dec.status || '', amount: num(dec.amount) };
     }
     function summary(s, sub) {
-      var c = calc(sub), de = get('districtEvals', sub.id), g = rows('gaps').filter(function (x) { return x.submissionId === sub.id && x.status !== 'הושלם'; });
+      var c = calc(sub), de = combo(sub), hide = hidden(s, sub), g = rows('gaps').filter(function (x) { return x.submissionId === sub.id && x.status !== 'הושלם'; });
       var o = { id: sub.id, name: sub.name, org: sub.org, district: sub.district, amount: num(sub.amount), eligibility: sub.eligibility, council: sub.council, track: sub.track, stage: c.stage,
-        openGaps: g.length, reco: de && (s.role !== 'national' || de.status === 'approved') ? de.reco : '', needDecision: g.filter(function (x) { return x.status === 'דורש החלטה'; }).length, written: c.written, draftTotal: c.draftTotal, evalStatus: c.evalStatus, picked: c.picked };
-      if (s.role !== 'national' && de) { o.scores = {}; Object.keys(DQ).forEach(function (k) { o.scores[k] = num(de[k]); }); }
+        openGaps: g.length, reco: hide ? '' : de.reco || '', about: String(sub.description || '').slice(0, 260), hidden: hide, needDecision: g.filter(function (x) { return x.status === 'דורש החלטה'; }).length, written: hide ? null : c.written, draftTotal: hide ? null : c.draftTotal, evalStatus: c.evalStatus, picked: c.picked };
+      if (s.role !== 'national') {
+        var my = get('scores', sub.id + '|' + s.id), team = raters(sub.district).filter(function (u) { var x = get('scores', sub.id + '|' + u.id); return !x || x.status !== 'abstain'; }), side = function (r) { return team.filter(function (u) { return u.role === r; }).length; };
+        o.myStatus = my ? my.status : ''; o.myTotal = my && my.status !== 'abstain' ? num(my.total) : null; o.dn = de.dn; o.en = de.en; o.dm = Math.max(side('district'), de.dn); o.em = 1;
+        if (!hide && de.any) { o.scores = de.crit; o.d = de.d; o.e = de.e; o.bigGap = de.d !== null && de.e !== null && Math.abs(de.d - de.e) > CONFIG.bigGap; }
+      }
       if (isChair(s)) ['interview', 'bonus', 'final', 'provisional', 'done', 'required', 'decision', 'decisionStatus'].forEach(function (k) { o[k] = c[k]; });
+      if (hide && isChair(s) && c.decisionStatus !== 'approved') o.final = null;
       if (isChair(s)) o.grant = c.amount;
       if (s.role === 'national') {
         var mine = get('nationalEvals', sub.id + '|' + s.id); o.mine = mine ? mine.status : ''; o.myTotal = mine ? num(mine.total) : null; o.assigned = assigned(s, sub.id);
@@ -248,8 +284,12 @@ var LabCore = (function () {
       });
       DISTRICTS.forEach(function (d) {
         var L = subs.filter(function (x) { return x.district === d && x.eligibility !== 'לא זכאית'; }); if (!L.length || approvedPicks(d)) return;
-        var M = rows('users').filter(function (u) { return u.role === 'district' && u.district === d && u.active === 'כן' && u.perm !== 'view'; }), left = L.filter(function (x) { return (get('districtEvals', x.id) || {}).status !== 'approved'; });
-        out.push({ kind: 'district', district: d, items: left.map(function (x) { return x.name; }), picksOnly: !left.length, members: M.map(function (u) { return { id: u.id, name: u.name, lastLogin: u.lastLogin, remindedAt: u.remindedAt }; }), noApprover: !M.some(function (u) { return u.perm === 'approve'; }), noPassword: !(get('districts', d) || {}).hash, pending: L.filter(function (x) { return x.eligibility === 'בבדיקה'; }).length });
+        var M = raters(d).filter(function (u) { return u.role === 'district'; }), names = function (l) { return l.map(function (x) { return x.name; }); }, left = L.filter(function (x) { return calc(x).written === null; });
+        out.push({ kind: 'district', district: d, items: names(left), picksOnly: !left.length, members: M.map(function (u) { return { id: u.id, name: u.name, lastLogin: u.lastLogin, remindedAt: u.remindedAt, items: names(L.filter(function (x) { return !finished(x.id, u.id); }))}; }), noRater: !M.length, noPassword: !(get('districts', d) || {}).hash, pending: L.filter(function (x) { return x.eligibility === 'בבדיקה'; }).length });
+      });
+      rows('users').filter(function (u) { return u.active === 'כן' && u.role === 'admin'; }).forEach(function (u) {
+        var L = subs.filter(function (x) { return x.eligibility !== 'לא זכאית' && !approvedPicks(x.district) && !combo(x).en && !finished(x.id, u.id); });
+        if (L.length) out.push({ kind: 'efl', userId: u.id, name: u.name, items: L.map(function (x) { return x.name; }), lastLogin: u.lastLogin, remindedAt: u.remindedAt });
       });
       return out;
     }
@@ -260,10 +300,14 @@ var LabCore = (function () {
     function mins(t) { var p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
     function pickInfo(d) { var p = get('districtPicks', d); return { district: d, picks: p ? csv(p.picks) : [], rationale: p ? p.rationale : '', status: p ? p.status : '', approvedBy: p ? p.approvedBy : '', approvedAt: p ? p.approvedAt : '' }; }
     function detail(s, sub, light) {
-      var de = get('districtEvals', sub.id), all = isChair(s);
+      var hide = hidden(s, sub), all = isChair(s);
       if (s.role !== 'admin') { sub = merge({}, sub); sub.phone = sub.email = ''; } // פרטי קשר גלויים לצוות EFL בלבד
-      var o = { sub: sub, summary: summary(s, sub), gaps: rows('gaps').filter(function (g) { return g.submissionId === sub.id; }), districtEval: de, picks: pickInfo(sub.district) };
-      if (s.role === 'national' && de && de.status !== 'approved') o.districtEval = null;
+      var o = { sub: sub, summary: summary(s, sub), gaps: rows('gaps').filter(function (g) { return g.submissionId === sub.id; }), districtEval: hide ? null : combined(sub), picks: pickInfo(sub.district) };
+      if (s.role !== 'national') {
+        o.myScore = get('scores', sub.id + '|' + s.id); o.canRate = rates(s) && sub.eligibility !== 'לא זכאית' && !approvedPicks(sub.district);
+        o.raters = raters(sub.district).map(function (u) { var x = get('scores', sub.id + '|' + u.id); return { id: u.id, name: u.name, side: u.role === 'admin' ? EFL : DIST, status: x ? x.status : '' }; });
+        if (!hide) o.scoresAll = rows('scores').filter(function (x) { return x.submissionId === sub.id && x.status !== 'draft'; });
+      }
       o.documents = rows('documents').filter(function (d) { return d.submissionId === sub.id; }).map(function (d) { return { id: d.id, kind: d.kind, name: d.name, hasFile: !!d.driveId, textStatus: d.textStatus }; });
       if (!light) o.fields = P.db.where('formFields', 'submissionId', sub.id).map(function (f) { return { section: f.section, label: f.label, value: s.role !== 'admin' && f.value && /טלפון|נייד|דוא|מייל/.test(f.label) ? 'גלוי לצוות EFL בלבד' : f.value }; });
       if (s.role !== 'district') {
@@ -271,7 +315,7 @@ var LabCore = (function () {
         o.mine = get('nationalEvals', sub.id + '|' + s.id);
       }
       if (all) {
-        o.calc = calc(sub); o.granted = granted(sub.id); o.decision = get('decisions', sub.id);
+        o.calc = calc(sub); if (hide && o.calc.decisionStatus !== 'approved') o.calc.written = o.calc.final = o.calc.draftTotal = null; o.granted = granted(sub.id); o.decision = get('decisions', sub.id);
         o.nationalEvals = rows('nationalEvals').filter(function (e) { return e.submissionId === sub.id && (e.status !== 'draft' || e.userId === s.id); });
         var U = byId(rows('users'));
         o.assignees = rows('assignments').filter(function (a) { return a.submissionId === sub.id && U[a.userId]; }).map(function (a) { return { id: a.userId, name: U[a.userId].name }; });
@@ -301,7 +345,7 @@ var LabCore = (function () {
         var o = { me: publicUser(s), subs: subs, picks: (s.role === 'district' ? [s.district] : DISTRICTS).map(pickInfo) };
         if (s.role === 'admin') o.users = rows('users').map(function (u) { var r = publicUser(u); r.active = u.active; r.hasPassword = !!u.hash; r.lastLogin = u.lastLogin; r.assigned = rows('assignments').filter(function (a) { return a.userId === u.id; }).map(function (a) { return a.submissionId; }); return r; });
         if (s.role === 'admin') o.districtPw = rows('districts').filter(function (d) { return d.hash; }).map(function (d) { return d.id; });
-        if (s.role === 'admin') { o.messages = rows('messages'); o.missing = missing(); o.granted = granted(''); }
+        o.ownerName = ownerName(); if (s.role === 'admin') { o.messages = rows('messages'); o.missing = missing(); o.granted = granted(''); }
         return o;
       },
       changePassword: function (s, p) {
@@ -315,43 +359,49 @@ var LabCore = (function () {
         log(s, 'פתיחת מסמך', d.submissionId, d.name); var f = P.drive.read(d.driveId); f.name = d.name || 'מסמך'; return f;
       },
 
-      saveDistrictEval: function (s, p) {
-        var sub = visible(s, p.id); need(s.role === 'district', 'ההערכה המחוזית נערכת בידי הוועדה המחוזית.', 'forbidden');
-        need(s.perm !== 'view', 'יש לך הרשאת צפייה בלבד.', 'forbidden');
-        if (p.approve) need(s.perm === 'approve', 'רק חבר ועדה עם הרשאת אישור יכול לאשר את ההערכה.', 'forbidden');
-        var cur = get('districtEvals', sub.id);
-        need(!cur || cur.status !== 'approved', 'ההערכה כבר אושרה. לפתיחה מחדש פנו לצוות EFL.');
-        need(!cur || Number(cur.version) === Number(p.version || 0) || sameEditor(cur, p), 'הטופס עודכן בינתיים בידי ' + (cur && cur.updatedBy) + '. טענו מחדש כדי לא לדרוס את השינויים.', 'conflict');
-        var r = merge(cur || { id: sub.id, district: sub.district }, scores(DQ, p, p.approve));
-        r.council = oneOf(ENUM.council, p.council, 'מועצה', !p.approve);
-        r.councilValid = r.council === 'לא' ? '' : oneOf(ENUM.councilValid, p.councilValid, 'תקינות המועצה', !p.approve);
-        r.mithabrim = oneOf(ENUM.mithabrim, p.mithabrim, 'מתחברים', !p.approve);
-        r.councilCheck = str(p.councilCheck); r.reco = oneOf(ENUM.dReco, p.reco, 'המלצה', !p.approve);
-        r.reason = str(p.reason); r.askNational = str(p.askNational);
-        if (p.approve) need(r.reason, 'יש לכתוב בקצרה מה עמד מאחורי ההמלצה.');
-        r.version = Number(r.version || 0) + 1; r.editor = str(p.editor, 40); r.updatedBy = s.name; r.updatedAt = P.now(); r.status = p.approve ? 'approved' : 'draft';
-        if (p.approve) { r.approvedBy = s.name; r.approvedAt = r.updatedAt; log(s, 'אישור הערכה מחוזית', sub.id, 'ציון ' + r.total); }
-        put('districtEvals', r); return { eval: r, summary: summary(s, sub) };
+      /* דירוג אישי של חבר/ת ועדה מחוזית או של צוות EFL */
+      saveScore: function (s, p) {
+        var sub = visible(s, p.id); need(s.role === 'district' || s.role === 'admin', 'את הדירוג הזה ממלאים ועדת המחוז וצוות EFL.', 'forbidden'); need(rates(s), 'יש לך הרשאת צפייה בלבד.', 'forbidden');
+        need(sub.eligibility !== 'לא זכאית', 'היוזמה סומנה כלא זכאית.'); need(!approvedPicks(sub.district), 'המלצות המחוז כבר אושרו, והדירוג נסגר.');
+        var id = sub.id + '|' + s.id, cur = get('scores', id);
+        need(!cur || cur.status === 'draft', 'הדירוג שלך כבר נשלח. לפתיחה מחדש פנו לצוות EFL.');
+        need(!cur || Number(cur.version) === Number(p.version || 0) || sameEditor(cur, p), 'הטופס עודכן בחלון אחר שלך.', 'conflict');
+        var r = merge(cur || {}, { id: id, submissionId: sub.id, district: sub.district, userId: s.id, userName: s.name, side: s.role === 'admin' ? EFL : DIST, updatedAt: P.now(), submittedAt: '', version: Number(cur ? cur.version : 0) + 1, editor: str(p.editor, 40) });
+        r.conflict = oneOf(['כן', 'לא'], p.conflict, 'קשר ליוזמה', !p.submit && !p.abstain);
+        if (p.abstain) {
+          need(r.conflict === 'כן', 'אפשר להימנע רק כשמסומן קשר ליוזמה.'); Object.keys(DQ).concat(['total', 'reco', 'reason', 'askNational', 'council', 'councilValid', 'mithabrim', 'councilCheck']).forEach(function (k) { r[k] = ''; });
+          r.status = 'abstain'; r.submittedAt = r.updatedAt; put('scores', r); log(s, 'הימנעות מדירוג', sub.id); return { eval: r, summary: summary(s, sub) };
+        }
+        if (p.submit) need(r.conflict === 'לא', 'סימנת קשר ליוזמה. אפשר רק לציין שאינך משתתף/ת בדירוג.');
+        merge(r, scores(DQ, p, p.submit));
+        r.council = oneOf(ENUM.council, p.council, 'מועצה', !p.submit);
+        r.councilValid = r.council === 'לא' ? '' : oneOf(ENUM.councilValid, p.councilValid, 'תקינות המועצה', !p.submit);
+        r.mithabrim = oneOf(ENUM.mithabrim, p.mithabrim, 'מתחברים', !p.submit);
+        r.councilCheck = str(p.councilCheck); r.reco = oneOf(ENUM.dReco, p.reco, 'המלצה', !p.submit); r.reason = str(p.reason); r.askNational = str(p.askNational);
+        if (p.submit) { need(r.reason, 'יש לכתוב בקצרה מה עמד מאחורי ההמלצה.'); r.submittedAt = r.updatedAt; log(s, 'שליחת דירוג', sub.id, r.side); }
+        r.status = p.submit ? 'submitted' : 'draft'; put('scores', r); return { eval: r, summary: summary(s, sub) };
       },
       savePicks: function (s, p) {
-        need(s.role === 'district' && s.perm === 'approve', 'אישור ההמלצות פתוח לחבר ועדה עם הרשאת אישור.', 'forbidden');
-        need(!approvedPicks(s.district), 'ההמלצות כבר אושרו. לשינוי פנו לצוות EFL.');
-        var el = rankRows(s.district), ids = (p.picks || []).map(String), seen = {}, reco = {}, why = str(p.rationale);
+        owner(s); var D = oneOf(DISTRICTS, p.district, 'מחוז');
+        need(!approvedPicks(D), 'ההמלצות כבר אושרו. פתחו אותן קודם מחדש.');
+        var el = rankRows(D), ids = (p.picks || []).map(String), seen = {}, reco = {}, why = str(p.rationale);
         need(ids.length <= CONFIG.picksPerDistrict, 'אפשר להמליץ על עד שלוש יוזמות.');
-        el.forEach(function (x) { seen[x.id] = calc(x).written; reco[x.id] = (get('districtEvals', x.id) || {}).reco; });
+        el.forEach(function (x) { seen[x.id] = calc(x).written; reco[x.id] = combo(x).reco; });
         ids.forEach(function (i, n) { need(seen[i] !== undefined && ids.indexOf(i) === n, 'נבחרה יוזמה שאינה זכאית.'); });
-        var r = { id: s.district, status: 'draft', picks: ids.join(','), names: ids.map(function (i) { return get('submissions', i).name; }).join(' | '), rationale: why, approvedBy: '', approvedAt: '' };
+        var r = { id: D, status: 'draft', picks: ids.join(','), names: ids.map(function (i) { return get('submissions', i).name; }).join(' | '), rationale: why, approvedBy: '', approvedAt: '' };
         if (p.approve) {
-          var wait = rows('submissions').filter(function (x) { return x.district === s.district && x.eligibility === 'בבדיקה'; });
+          var wait = rows('submissions').filter(function (x) { return x.district === D && x.eligibility === 'בבדיקה'; });
           need(!wait.length, 'אי אפשר לאשר המלצות לפני שצוות EFL קובע זכאות לכל יוזמות המחוז. ממתינות: ' + wait.map(function (x) { return x.name; }).join(', '));
           need(el.length, 'אין במחוז יוזמות שסומנו כזכאיות.');
-          el.forEach(function (x) { need(seen[x.id] !== null, 'יש לאשר קודם את הערכת כל היוזמות הזכאיות. חסרה: ' + x.name); });
+          el.forEach(function (x) { var c = combo(x); need(c.dn, x.name + ': חסר דירוג של לפחות חבר/ת ועדה אחד/ת מהמחוז.'); need(c.en, x.name + ': חסר דירוג של צוות EFL.'); });
+          var late = raters(D).filter(function (u) { return u.role === 'district'; }).map(function (u) { var k = el.filter(function (x) { return !finished(x.id, u.id); }).length; return k ? u.name + ' (' + k + ')' : ''; }).filter(Boolean);
+          confirmFirst(p, [late.length && 'עוד לא סיימו לדרג: ' + late.join(', ') + '. האישור יסגור את הדירוג בלעדיהם.']);
           var rec = el.filter(function (x) { return reco[x.id] !== ENUM.dReco[2]; }), sc = function (l) { return l.sort(function (a, b) { return b - a; }); };
           var top = sc(rec.map(function (x) { return seen[x.id]; })).slice(0, CONFIG.picksPerDistrict).join(), chosen = sc(ids.map(function (i) { return seen[i]; })).join(), against = ids.some(function (i) { return reco[i] === ENUM.dReco[2]; });
-          need((top === chosen && !against) || why, against ? 'נבחרה יוזמה שהוועדה לא המליצה עליה. יש לכתוב נימוק.' : 'ההמלצה שונה מסדר הציונים. יש לכתוב נימוק.');
-          r.status = 'approved'; r.approvedBy = s.name; r.approvedAt = P.now(); log(s, 'אישור המלצות המחוז', '', s.district + (why ? ': ' + why : ''));
+          need((top === chosen && !against) || why, against ? 'נבחרה יוזמה שהמדרגים לא המליצו עליה. יש לכתוב נימוק.' : 'ההמלצה שונה מסדר הציונים. יש לכתוב נימוק.');
+          r.status = 'approved'; r.approvedBy = s.name; r.approvedAt = P.now(); log(s, 'אישור המלצות המחוז', '', D + (why ? ': ' + why : ''));
         }
-        put('districtPicks', r); return pickInfo(s.district);
+        put('districtPicks', r); return pickInfo(D);
       },
 
       saveNationalEval: function (s, p) {
@@ -376,7 +426,7 @@ var LabCore = (function () {
       saveDecision: function (s, p) {
         var sub = visible(s, p.id); need(isChair(s), 'המסך פתוח ליו"ר הוועדה הארצית ולצוות EFL.', 'forbidden');
         var cur = get('decisions', sub.id); need(!cur || cur.status !== 'approved', 'ההחלטה כבר אושרה. פתחו אותה מחדש כדי לערוך.');
-        if (p.approve) admin(s);
+        if (p.approve) owner(s);
         need(!cur || Number(cur.version || 0) === Number(p.version || 0) || sameEditor(cur, p), 'ההחלטה עודכנה בינתיים בידי ' + (cur && cur.updatedBy) + '. טענו מחדש כדי לא לדרוס את השינויים.', 'conflict');
         var r = cur || { id: sub.id }; r.version = Number(r.version || 0) + 1; r.editor = str(p.editor, 40);
         [1, 2, 3].forEach(function (i) { var v = num(p['bonus' + i]) || 0; need(v >= 0 && v <= 3 && Math.floor(v) === v, 'בונוס: 0 עד 3 נקודות.'); r['bonus' + i] = v; });
@@ -387,24 +437,26 @@ var LabCore = (function () {
         if (r.bonus1 + r.bonus2 + r.bonus3 > 0 && p.approve) need(r.bonusReason, 'יש לנמק את נקודות הבונוס.');
         if (p.approve && grant) need(a >= CONFIG.grantMin && a <= CONFIG.grantMax, 'סכום המענק צריך להיות בין ' + CONFIG.grantMin + ' ל-' + CONFIG.grantMax + ' ש"ח.');
         if (p.approve && r.decision === ENUM.decision[1]) need(r.conditions, 'יש לפרט את התנאים.');
-        r.updatedBy = s.name; r.updatedAt = P.now(); r.status = 'draft'; put('decisions', r);
+        r.updatedBy = s.name; r.updatedAt = P.now(); r.status = 'draft';
+        if (s.role === 'national') r.committee = (r.decision || 'טרם נבחרה המלצה') + (r.amount !== '' ? ', ' + r.amount + ' ש"ח' : '') + (r.conditions ? '. תנאים: ' + r.conditions : '') + ' (' + s.name + ', ' + heDate(P.now().slice(0, 10)) + ')';
+        put('decisions', r);
         if (p.approve) {
           var c = calc(sub), used = granted(sub.id);
           if (grant) {
             need(sub.eligibility === 'זכאית', 'אפשר לאשר מענק רק ליוזמה שסומנה כזכאית.'); need(c.final !== null, 'אי אפשר לאשר מענק בלי ציון הצעה וציון ריאיון.');
             need(used + a <= CONFIG.budgetTotal, 'האישור חורג מהתקציב. אושרו כבר ' + used + ' ש"ח, ונותרו ' + (CONFIG.budgetTotal - used) + ' ש"ח.');
           }
-          confirmFirst(p, [c.provisional && 'הושלמו ' + c.done + ' מתוך ' + c.required + ' הערכות ארציות. האישור יסגור את הציון בלעדיהן.', grant && c.written < CONFIG.threshold && 'ציון ההצעה הוא ' + c.written + ', מתחת לרף של ' + CONFIG.threshold + '.', grant && !c.picked && 'היוזמה אינה בין המלצות המחוז.']);
-          r.finalScore = c.final === null ? '' : c.final; r.status = 'approved'; r.approvedBy = s.name; r.approvedAt = P.now(); put('decisions', r); log(s, 'אישור החלטה', sub.id, r.decision + (r.amount !== '' ? ' · ' + r.amount + ' ש"ח' : '') + (c.provisional ? ' · נסגר עם הערכות חסרות' : ''));
+          confirmFirst(p, [!r.committee && 'יו"ר הוועדה הארצית עוד לא רשמ/ה המלצה ליוזמה הזו.', c.provisional && 'הושלמו ' + c.done + ' מתוך ' + c.required + ' הערכות ארציות. האישור יסגור את הציון בלעדיהן.', grant && c.written < CONFIG.threshold && 'ציון ההצעה הוא ' + c.written + ', מתחת לרף של ' + CONFIG.threshold + '.', grant && !c.picked && 'היוזמה אינה בין המלצות המחוז.']);
+          r.finalScore = c.final === null ? '' : c.final; r.status = 'approved'; r.approvedBy = s.name; r.approvedAt = P.now(); put('decisions', r); log(s, 'החלטה סופית', sub.id, r.decision + (r.amount !== '' ? ' · ' + r.amount + ' ש"ח' : '') + (c.provisional ? ' · נסגר עם הערכות חסרות' : ''));
         }
         return detail(s, sub, true);
       },
 
       /* ---------- צוות EFL ---------- */
       reopen: function (s, p) {
-        admin(s); var what = str(p.what), id = str(p.id), r;
-        if (what === 'district' || what === 'national') need((get('decisions', id.split('|')[0]) || {}).status !== 'approved', 'כבר אושרה החלטה ביוזמה זו. פתחו קודם את ההחלטה.');
-        if (what === 'district') { r = get('districtEvals', id); need(r, 'אין הערכה.'); need(!approvedPicks(r.district), 'המלצות המחוז כבר אושרו. פתחו קודם אותן.'); r.status = 'draft'; r.approvedBy = r.approvedAt = ''; r.version = Number(r.version) + 1; put('districtEvals', r); }
+        admin(s); var what = str(p.what), id = str(p.id), r; if (what === 'picks' || what === 'decision') owner(s);
+        if (what === 'score' || what === 'national') need((get('decisions', id.split('|')[0]) || {}).status !== 'approved', 'כבר אושרה החלטה ביוזמה זו. פתחו קודם את ההחלטה.');
+        if (what === 'score') { r = get('scores', id); need(r, 'אין דירוג.'); need(!approvedPicks(r.district), 'המלצות המחוז כבר אושרו. פתחו קודם אותן.'); r.status = 'draft'; r.submittedAt = ''; r.version = Number(r.version) + 1; put('scores', r); }
         else if (what === 'picks') { r = approvedPicks(id); need(r, 'אין המלצות מאושרות.'); r.status = 'draft'; r.approvedBy = r.approvedAt = ''; put('districtPicks', r); }
         else if (what === 'national') { r = get('nationalEvals', id); need(r, 'אין הערכה.'); r.status = 'draft'; r.submittedAt = ''; put('nationalEvals', r); }
         else if (what === 'decision') { r = get('decisions', id); need(r, 'אין החלטה.'); r.status = 'draft'; r.approvedBy = r.approvedAt = r.finalScore = ''; r.version = Number(r.version || 0) + 1; r.editor = ''; put('decisions', r); }
@@ -416,7 +468,7 @@ var LabCore = (function () {
         r = r || { id: P.uuid().slice(0, 8) };
         ['name', 'org', 'orgType', 'orgNo', 'address', 'audience', 'description', 'contact', 'role', 'phone', 'email', 'council', 'track', 'precheck', 'submittedAt'].forEach(function (k) { if (p[k] !== undefined) r[k] = str(p[k]); });
         need(r.name && r.org, 'יש למלא שם יוזמה ושם מסגרת.');
-        if (p.district !== undefined || !r.district) { var d = oneOf(DISTRICTS, p.district, 'מחוז'); need(!r.district || d === r.district || !get('districtEvals', r.id), 'אי אפשר להעביר מחוז אחרי שהחלה הערכה.'); r.district = d; }
+        if (p.district !== undefined || !r.district) { var d = oneOf(DISTRICTS, p.district, 'מחוז'); need(!r.district || d === r.district || !rows('scores').some(function (x) { return x.submissionId === r.id; }), 'אי אפשר להעביר מחוז אחרי שהחל הדירוג.'); r.district = d; }
         r.eligibility = r.eligibility || oneOf(ENUM.eligibility, p.eligibility || 'בבדיקה', 'זכאות');
         if (p.amount !== undefined) { var a = num(p.amount); need(a === null || a >= 0, 'סכום לא תקין.'); r.amount = a === null ? '' : a; }
         r.updatedAt = P.now(); put('submissions', r); log(s, p.id ? 'עדכון הגשה' : 'הוספת הגשה', r.id, r.eligibility); return r;
@@ -442,6 +494,8 @@ var LabCore = (function () {
       },
       saveUser: function (s, p) {
         admin(s); var r = p.id ? get('users', str(p.id)) : { id: P.uuid().slice(0, 8), salt: '', hash: '', inviteHash: '', inviteExp: '', lastLogin: '' }; need(r, 'המשתמש לא נמצא.');
+        need(!p.id || !isOwner(r) || r.id === s.id, 'רק ' + r.name + ' יכול/ה לערוך את הפרטים האלה.', 'forbidden'); if (p.id && isOwner(r)) need(str(p.email, 200).toLowerCase() === r.email, 'כתובת הבורר הסופי נקבעת בקובץ ההגדרות של השרת.');
+        need(isOwner(r) || str(p.email, 200).toLowerCase() !== P.owner().toLowerCase(), 'הכתובת הזו שמורה לבורר הסופי.');
         r.name = str(p.name, 100); r.email = str(p.email, 200).toLowerCase(); r.role = oneOf(ENUM.role, p.role, 'תפקיד'); r.perm = r.role === 'admin' ? 'approve' : oneOf(ENUM.perm, p.perm, 'הרשאה');
         need(r.name, 'יש למלא שם.'); need(isEmail(r.email), 'כתובת הדוא"ל אינה תקינה.');
         r.district = r.role === 'district' ? oneOf(DISTRICTS, p.district, 'מחוז') : ''; var on = p.active === false ? 'לא' : 'כן';
@@ -477,7 +531,7 @@ var LabCore = (function () {
           need(/^\d{4}-\d\d-\d\d$/.test(r.date) && /^\d\d:\d\d$/.test(r.time), 'יש למלא תאריך ושעה.'); need(P.isFuture(r.date, r.time), 'מועד הריאיון כבר עבר.');
           need(r.link || r.location, 'יש להוסיף קישור לפגישה או מקום.'); need(ids.length, 'יש לבחור את הרכב הוועדה.'); need(r.duration >= 5 && r.duration <= 480, 'משך הריאיון אינו תקין.');
           need(sub.eligibility !== 'לא זכאית', sub.name + ': היוזמה סומנה כלא זכאית.');
-          confirmFirst(p, [sub.eligibility === 'בבדיקה' && sub.name + ': הזכאות עדיין בבדיקה.', calc(sub).written === null && sub.name + ': אין הערכה מחוזית מאושרת.'].concat(clash(sub.id, r.date, r.time, r.duration, ids)));
+          confirmFirst(p, [sub.eligibility === 'בבדיקה' && sub.name + ': הזכאות עדיין בבדיקה.', calc(sub).written === null && sub.name + ': עדיין אין דירוג משותף של המחוז ושל EFL.'].concat(clash(sub.id, r.date, r.time, r.duration, ids)));
           var url = P.siteUrl() + '#/submission/' + sub.id;
           r.eventId = P.calendar.send({ eventId: r.status === 'sent' ? r.eventId : '', title: 'ריאיון: ' + sub.name + ' | מעבדת השלומות', date: r.date, time: r.time, duration: Number(r.duration), location: r.link || r.location,
             guests: ids.map(function (u) { return U[u].email; }),
@@ -499,7 +553,7 @@ var LabCore = (function () {
         items.forEach(function (x, i) {
           var sub = visible(s, x.id), iv = get('interviews', sub.id); need(!(iv && iv.status === 'sent'), sub.name + ': כבר נשלח זימון.');
           items.slice(0, i).forEach(function (y) { need(mins(y.time) >= mins(x.time) + Number(p.duration) || mins(y.time) + Number(p.duration) <= mins(x.time), 'יש חפיפה בין הראיונות ברשימה.'); });
-          if (sub.eligibility === 'בבדיקה') warn.push(sub.name + ': הזכאות עדיין בבדיקה.'); if (calc(sub).written === null) warn.push(sub.name + ': אין הערכה מחוזית מאושרת.'); warn = warn.concat(clash(sub.id, p.date, x.time, p.duration, ids));
+          if (sub.eligibility === 'בבדיקה') warn.push(sub.name + ': הזכאות עדיין בבדיקה.'); if (calc(sub).written === null) warn.push(sub.name + ': עדיין אין דירוג משותף של המחוז ושל EFL.'); warn = warn.concat(clash(sub.id, p.date, x.time, p.duration, ids));
         });
         confirmFirst(p, warn);
         items.forEach(function (x) { act.saveInterview(s, { id: x.id, date: p.date, time: x.time, duration: p.duration, link: p.link, location: p.location, notes: p.notes, members: ids, send: true, confirm: true }); });
@@ -509,8 +563,9 @@ var LabCore = (function () {
         admin(s); var M = missing(), n = 0;
         (p.users || []).map(String).forEach(function (id) {
           var u = get('users', id); need(u && u.active === 'כן', 'המשתמש אינו פעיל.'); var m = M.filter(function (x) { return x.userId === id || (x.members || []).some(function (y) { return y.id === id; }); })[0]; if (!m) return;
-          var what = m.picksOnly ? 'נשאר לאשר את שלוש ההמלצות של המחוז.' : 'נשארו להשלמה:\n' + m.items.map(function (x) { return '• ' + x; }).join('\n');
-          P.mail({ to: u.email, subject: 'תזכורת: הערכות להשלמה | מעבדת השלומות', body: 'שלום ' + u.name + ',\n\nכדי שנוכל להתקדם בתהליך הבחירה, חסרות לנו עוד הערכות ' + (m.kind === 'district' ? 'של ועדת מחוז ' + m.district : 'שלך בוועדה הארצית') + '.\n' + what + '\n\nכניסה למערכת: ' + P.siteUrl() + '\n\nאם משהו מעכב אתכם, אפשר להשיב להודעה הזו.\nצוות EFL' });
+          var me1 = m.members ? m.members.filter(function (y) { return y.id === id; })[0] : m, L = me1.items; if (!L.length) return;
+          var what = 'נשארו לך לדירוג:\n' + L.map(function (x) { return '• ' + x; }).join('\n');
+          P.mail({ to: u.email, subject: 'תזכורת: יוזמות לדירוג | מעבדת השלומות', body: 'שלום ' + u.name + ',\n\nכדי שנוכל להתקדם בתהליך הבחירה, חסר לנו עוד משהו ממך' + (m.kind === 'district' ? ' בוועדת מחוז ' + m.district : m.kind === 'efl' ? ' בצוות EFL' : ' בוועדה הארצית') + '.\n' + what + '\n\nכניסה למערכת: ' + P.siteUrl() + '\n\nאם משהו מעכב אותך, אפשר להשיב להודעה הזו.\nצוות EFL' });
           u.remindedAt = P.now(); put('users', u); n++;
         });
         need(n, 'אין הערכות חסרות למי שנבחרו.'); log(s, 'שליחת תזכורת', '', n + ' נמענים'); return { sent: n };
@@ -557,15 +612,16 @@ var LabCore = (function () {
         });
         var gapIds = byId(rows('gaps')), docIds = byId(rows('documents'));
         (p.gaps || []).forEach(function (g) { var id = str(g.id, 40); if (gapIds[id] || !(fresh[g.submissionId] || have[g.submissionId])) return; batch.gaps.push({ id: id, submissionId: str(g.submissionId), type: oneOf(ENUM.gapType, g.type, 'סוג פער'), text: str(g.text), status: oneOf(ENUM.gapStatus, g.status, 'סטטוס'), note: '', askedAt: '', due: '', updatedBy: 'ייבוא', updatedAt: P.now() }); n.gaps++; });
-        (p.documents || []).forEach(function (d) { var id = str(d.id, 40); if (docIds[id] || !(fresh[d.submissionId] || have[d.submissionId])) return; var t = str(d.text, 80000); batch.documents.push({ id: id, submissionId: str(d.submissionId), kind: str(d.kind), name: str(d.name), driveId: d.driveId ? driveId(d.driveId) : '', textStatus: str(d.textStatus) }); if (t) batch.texts.push({ id: id, submissionId: str(d.submissionId), text: t.slice(0, 40000), text2: t.slice(40000) }); n.documents++; });
+        var linked = {}; if ((p.documents || []).length) rows('documents').forEach(function (d) { if (d.driveId) linked[d.submissionId + '|' + d.driveId] = 1; });
+        (p.documents || []).forEach(function (d) { var id = str(d.id, 40); if (d.driveId && linked[d.submissionId + '|' + d.driveId]) return; if (docIds[id] || !(fresh[d.submissionId] || have[d.submissionId])) return; var t = str(d.text, 80000); batch.documents.push({ id: id, submissionId: str(d.submissionId), kind: str(d.kind), name: str(d.name), driveId: d.driveId ? driveId(d.driveId) : '', textStatus: str(d.textStatus) }); if (t) batch.texts.push({ id: id, submissionId: str(d.submissionId), text: t.slice(0, 40000), text2: t.slice(40000) }); n.documents++; });
         var ffIds = (p.fields || []).length ? byId(rows('formFields')) : {};
         (p.fields || []).forEach(function (f) { var id = str(f.id, 40); if (ffIds[id] || !(fresh[f.submissionId] || have[f.submissionId])) return; batch.formFields.push({ id: id, submissionId: str(f.submissionId), section: str(f.section), label: str(f.label), value: str(f.value, 20000) }); n.fields++; });
         ['submissions', 'gaps', 'documents', 'texts', 'formFields'].forEach(function (t) { if (batch[t].length) { P.db.appendMany(t, batch[t]); delete memo[t]; } });
         log(s, 'ייבוא נתונים', '', JSON.stringify(n)); return n;
       },
       /* מתאים קבצים שהועלו בטופס (קישורי Drive) לתמלולים לפי שם הקובץ. מטפל בכל קריאה במספר מוגבל. */
-      linkDrive: function (s) {
-        admin(s); var docs = rows('documents'), todo = docs.filter(function (d) { return d.driveId && !d.name; }).slice(0, 40), key = function (n) { return String(n).replace(/\d{9}/g, '').toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]/g, ''); };
+      linkDrive: function (s, p) {
+        admin(s); if (p && p.retry) rows('documents').forEach(function (d) { if (d.driveId && d.name.indexOf('קובץ ללא גישה') === 0) { d.name = ''; put('documents', d); } }); var docs = rows('documents'), todo = docs.filter(function (d) { return d.driveId && !d.name; }).slice(0, 40), key = function (n) { return String(n).replace(/\d{9}/g, '').toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]/g, ''); };
         var ok = 0, bad = 0;
         todo.forEach(function (d) {
           var name; try { name = P.drive.name(d.driveId); } catch (e) { d.name = 'קובץ ללא גישה (' + d.kind + ')'; put('documents', d); bad++; return; }

@@ -12,11 +12,16 @@ var Report = (function () {
     b.push(h('div', {}, h('p', { class: 'small' }, 'תיעוד הערכות | מחזור תשפ״ז'), h('h1', {}, s.name)), kv([['מסגרת', s.org], ['מחוז', s.district], ['סכום מבוקש', UI.money(s.amount)], ['זכאות', s.eligibility], ['שלב', c.stage]]));
     b = b.concat(text('תיאור היוזמה', s.description));
     b.push(h('h2', {}, 'סיכום ציונים'), table(['ציון ההצעה הכתובה', 'ציון הריאיון', 'בונוס', 'ציון סופי'], [[UI.score(c.written), UI.score(c.interview) + (c.required ? ' (' + c.done + ' מתוך ' + c.required + ' הערכות)' : ''), c.bonus, UI.score(c.final) + (c.provisional ? ' (זמני)' : '')]]));
-    b.push(h('h2', {}, 'הערכת הוועדה המחוזית'));
+    b.push(h('h2', {}, 'הדירוג המשותף של המחוז ושל EFL'));
     if (e) {
-      b.push(kv([['סטטוס', e.status === 'approved' ? 'אושרה בידי ' + e.approvedBy + ', ' + UI.date(e.approvedAt) : 'טיוטה (' + e.updatedBy + ')'], ['מטעם מועצה', e.council], ['המועצה תקינה', e.councilValid], ['מיישמת את ״מתחברים״', e.mithabrim], ['לבירור', e.councilCheck]]));
-      var rows = []; LAB_TEXT.district.forEach(function (g) { g.items.forEach(function (q) { rows.push([q[1], e[q[0]], LabMeta.dq[q[0]]]); }); }); rows.push(['ציון ההצעה', e.total, 100]);
-      b.push(table(['קריטריון', 'ניקוד', 'מרבי'], rows), kv([['המלצה', e.reco]])); b = b.concat(text('נימוק', e.reason), text('לבירור בוועדה הארצית', e.askNational));
+      b.push(table(['ממוצע המחוז', 'ממוצע EFL', 'ציון משותף'], [[UI.score(e.d) + ' (' + e.dn + ' דירוגים)', UI.score(e.e) + ' (' + e.en + ' דירוגים)', e.total]]));
+      var rows = []; LAB_TEXT.district.forEach(function (g) { g.items.forEach(function (q) { rows.push([q[1], e[q[0]], LabMeta.dq[q[0]]]); }); }); rows.push(['ציון משותף', e.total, 100]);
+      b.push(table(['קריטריון', 'ניקוד משותף', 'מרבי'], rows), kv([['המלצה', e.reco]]));
+      (d.scoresAll || []).forEach(function (x) {
+        b.push(h('h3', {}, x.userName + ' (' + x.side + ')' + (x.status === 'abstain' ? ': לא השתתף/ה בדירוג בשל קשר ליוזמה' : ' | ' + x.total + ' מתוך 100'))); if (x.status === 'abstain') return;
+        b.push(table(Object.keys(LabMeta.dq).map(function (k) { return k.slice(1).replace('a', 'א').replace('b', 'ב').replace('c', 'ג'); }), [Object.keys(LabMeta.dq).map(function (k) { return x[k]; })]), kv([['המלצה', x.reco], ['מטעם מועצה', x.council], ['המועצה תקינה', x.councilValid], ['מיישמת את ״מתחברים״', x.mithabrim], ['לבירור', x.councilCheck], ['נשלח', UI.date(x.submittedAt)]]));
+        b = b.concat(text('נימוק', x.reason), text('לבירור בוועדה הארצית', x.askNational));
+      });
       if (d.picks.approvedAt) b.push(h('p', {}, (c.picked ? 'היוזמה נכללה בהמלצות המחוז' : 'היוזמה לא נכללה בהמלצות המחוז') + ' שאושרו בידי ' + d.picks.approvedBy + ', ' + UI.date(d.picks.approvedAt) + '.' + (d.picks.rationale ? ' נימוק: ' + d.picks.rationale : '')));
     } else b.push(h('p', {}, 'טרם מולאה הערכה.'));
     if (iv) b.push(h('h2', {}, 'ריאיון'), kv([['מועד', UI.date(iv.date + ' ' + iv.time)], ['הרכב', iv.memberNames], ['סטטוס', { draft: 'טיוטה', sent: 'זימון נשלח', cancelled: 'בוטל' }[iv.status]]]));
@@ -29,7 +34,7 @@ var Report = (function () {
       b = b.concat(text('מה השפיע על ההמלצה', n.reason), text('דוגמה התומכת בבונוס', n.bonusEvidence), text('תנאי או שינוי נדרש', n.condition));
     });
     b.push(h('h2', {}, 'החלטת הוועדה הארצית'));
-    if (x.id) { b.push(kv([['סטטוס', x.status === 'approved' ? 'אושרה בידי ' + x.approvedBy + ', ' + UI.date(x.approvedAt) : 'טיוטה'], ['החלטה', x.decision], ['סכום המענק', x.amount === '' ? '' : UI.money(x.amount)], ['ציון סופי באישור', x.finalScore], ['בונוס', 'קהילה ' + (x.bonus1 || 0) + ', שילוב ' + (x.bonus2 || 0) + ', הרחבה ' + (x.bonus3 || 0)]])); b = b.concat(text('נימוק הבונוס', x.bonusReason), text('שיקולי עדיפות ואיזון', x.balance), text('תנאים', x.conditions)); }
+    if (x.id) { b.push(kv([['סטטוס', x.status === 'approved' ? 'החלטה סופית של ' + x.approvedBy + ', ' + UI.date(x.approvedAt) : 'טיוטה'], ['המלצת הוועדה הארצית', x.committee], ['החלטה', x.decision], ['סכום המענק', x.amount === '' ? '' : UI.money(x.amount)], ['ציון סופי באישור', x.finalScore], ['בונוס', 'קהילה ' + (x.bonus1 || 0) + ', שילוב ' + (x.bonus2 || 0) + ', הרחבה ' + (x.bonus3 || 0)]])); b = b.concat(text('נימוק הבונוס', x.bonusReason), text('שיקולי עדיפות ואיזון', x.balance), text('תנאים', x.conditions)); }
     else b.push(h('p', {}, 'טרם נרשמה החלטה.'));
     if (d.gaps.length) b.push(h('h2', {}, 'פערים והשלמות'), table(['סוג', 'פירוט', 'סטטוס', 'מענה'], d.gaps.map(function (g) { return [g.type, g.text, g.status, g.note]; })));
     return b;

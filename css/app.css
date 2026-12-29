@@ -141,3 +141,8 @@ th.plain{background:none;font-weight:400;white-space:normal;font-size:.96rem}
 @media(max-width:960px){.top>.wrap{flex-wrap:wrap;gap:4px 12px}.top .brand{flex:1 0 100%}.top .brand .logos{gap:22px}.top .brand img{height:38px}.top .who{flex:1}.top nav{overflow-x:auto}.top nav .wrap{flex-wrap:nowrap;width:max-content;min-width:100%;padding-block:6px}}
 
 ul.plain{margin:0;padding-inline-start:20px;display:grid;gap:6px}details>summary{cursor:pointer}details>ul.plain{margin-top:10px}
+
+.cardsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}.ini{align-content:start;grid-template-rows:auto auto 1fr}.ini h3{font-size:1.2rem}.ini .name{color:var(--ink);text-decoration-color:var(--red);text-underline-offset:4px}.ini.done{background:var(--sage-l)}
+.ini .about{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pills button{min-height:44px;padding:6px 18px;border-radius:99px;border:2px solid var(--ink);background:#fff;font-weight:700;cursor:pointer}.pills button:hover{background:var(--yellow)}.pills button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:720px){.pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pills button{white-space:nowrap}}
